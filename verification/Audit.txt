@@ -1,0 +1,308 @@
+structure SixCover.Square : Type
+number of parameters: 0
+fields:
+  SixCover.Square.c : ℝ
+  SixCover.Square.s : ℝ
+  SixCover.Square.a : ℝ
+  SixCover.Square.b : ℝ
+  SixCover.Square.w : ℝ
+  SixCover.Square.hc : 0 ≤ self.c
+  SixCover.Square.hs : 0 ≤ self.s
+  SixCover.Square.hcs : self.c ^ 2 + self.s ^ 2 = 1
+  SixCover.Square.hw : 0 < self.w
+constructor:
+  SixCover.Square.mk (c s a b w : ℝ) (hc : 0 ≤ c) (hs : 0 ≤ s) (hcs : c ^ 2 + s ^ 2 = 1) (hw : 0 < w) : Square
+def SixCover.Inside : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun c s a b w u v => a ≤ c * u + s * v ∧ c * u + s * v ≤ a + w ∧ b ≤ -s * u + c * v ∧ -s * u + c * v ≤ b + w
+def SixCover.Covers : ℝ → (Fin 6 → Square) → Prop :=
+fun r Q => ∀ (u v : ℝ), -r ≤ u → u ≤ r → -r ≤ v → v ≤ r → ∃ i, (Q i).Contains u v
+def SixCover.UnitCoverable : ℝ → Prop :=
+fun L => ∃ P, (∀ (i : Fin 6), (P i).w = 1) ∧ Covers (L / 2) P
+structure SixCover.Configuration (C : Square) (x y l u v b : ℝ) : Prop
+number of parameters: 7
+fields:
+  SixCover.Configuration.width : C.w < 1
+  SixCover.Configuration.hx : 0 < x
+  SixCover.Configuration.hx' : x < 1
+  SixCover.Configuration.hy : 0 < y
+  SixCover.Configuration.hy' : y < 1
+  SixCover.Configuration.cap : N y < min rho (min (delta x) ((1 - x) ^ 2 / (2 * x)))
+  SixCover.Configuration.hl : 0 < l
+  SixCover.Configuration.hl' : l ≤ 1
+  SixCover.Configuration.origin : C.Contains 0 0
+  SixCover.Configuration.left : C.Contains (-l) 0
+  SixCover.Configuration.right : C.Contains (1 - x) 0
+  SixCover.Configuration.top : C.Contains 0 (1 - y)
+  SixCover.Configuration.meet : C.Contains u v
+  SixCover.Configuration.line₁ : v = lam x * (u - 1 + x)
+  SixCover.Configuration.line₂ : v = lam y * (u - y)
+  SixCover.Configuration.lower : D x y - q l - K y < b - 1
+  SixCover.Configuration.upper : b - 1 < min rho ((eps C + y + E y) / (1 - eps C - y - E y))
+constructor:
+  SixCover.Configuration.mk {C : Square} {x y l u v b : ℝ} (width : C.w < 1) (hx : 0 < x) (hx' : x < 1) (hy : 0 < y)
+    (hy' : y < 1) (cap : N y < min rho (min (delta x) ((1 - x) ^ 2 / (2 * x)))) (hl : 0 < l) (hl' : l ≤ 1)
+    (origin : C.Contains 0 0) (left : C.Contains (-l) 0) (right : C.Contains (1 - x) 0) (top : C.Contains 0 (1 - y))
+    (meet : C.Contains u v) (line₁ : v = lam x * (u - 1 + x)) (line₂ : v = lam y * (u - y))
+    (lower : D x y - q l - K y < b - 1) (upper : b - 1 < min rho ((eps C + y + E y) / (1 - eps C - y - E y))) :
+    Configuration C x y l u v b
+structure SixCover.UpperData (C : Square) (a z l r u d Δ S₁ S₂ B J : ℝ) : Type
+number of parameters: 12
+fields:
+  SixCover.UpperData.w : Wedge C a z 0
+  SixCover.UpperData.ha : 0 < a
+  SixCover.UpperData.hz : 0 < z
+  SixCover.UpperData.hz' : z < 21 / 80
+  SixCover.UpperData.cap : N z < min rho (min (delta a) ((1 - a) ^ 2 / (2 * a)))
+  SixCover.UpperData.hΔ : 0 ≤ Δ
+  SixCover.UpperData.hΔ' : Δ < delta z
+  SixCover.UpperData.hl : 1 - a < l
+  SixCover.UpperData.hl' : 2 * z < l
+  SixCover.UpperData.hr : 0 < r
+  SixCover.UpperData.hr' : r ≤ 1
+  SixCover.UpperData.hu : 1 - z ≤ u
+  SixCover.UpperData.left : C.Contains (-r) 0
+  SixCover.UpperData.right : C.Contains l 0
+  SixCover.UpperData.top : C.Contains 0 u
+  SixCover.UpperData.down : C.Contains 0 (-d)
+  SixCover.UpperData.short : S₁ < 1 - D a z
+  SixCover.UpperData.endpoints : Δ < 1 - r → Right.Endpoints Δ r S₂
+  SixCover.UpperData.base : 2 - (S₁ + S₂) ≤ B
+  SixCover.UpperData.error : J ≤ E z
+  SixCover.UpperData.bottom : BaseData self.w.F B d J
+constructor:
+  SixCover.UpperData.mk {C : Square} {a z l r u d Δ S₁ S₂ B J : ℝ} (w : Wedge C a z 0) (ha : 0 < a) (hz : 0 < z)
+    (hz' : z < 21 / 80) (cap : N z < min rho (min (delta a) ((1 - a) ^ 2 / (2 * a)))) (hΔ : 0 ≤ Δ) (hΔ' : Δ < delta z)
+    (hl : 1 - a < l) (hl' : 2 * z < l) (hr : 0 < r) (hr' : r ≤ 1) (hu : 1 - z ≤ u) (left : C.Contains (-r) 0)
+    (right : C.Contains l 0) (top : C.Contains 0 u) (down : C.Contains 0 (-d)) (short : S₁ < 1 - D a z)
+    (endpoints : Δ < 1 - r → Right.Endpoints Δ r S₂) (base : 2 - (S₁ + S₂) ≤ B) (error : J ≤ E z)
+    (bottom : BaseData w.F B d J) : UpperData C a z l r u d Δ S₁ S₂ B J
+structure SixCover.LowerData (C : Square) (a z h β Δ d S₁ S₂ B : ℝ) : Type
+number of parameters: 10
+fields:
+  SixCover.LowerData.w : Wedge C β h Δ
+  SixCover.LowerData.ha : 0 < a
+  SixCover.LowerData.ha' : a < 1
+  SixCover.LowerData.hz : 0 < z
+  SixCover.LowerData.hb : 0 < β
+  SixCover.LowerData.e₂ : ℝ
+  SixCover.LowerData.R : ℝ
+  SixCover.LowerData.reach : 1 - self.e₂ ≤ self.R
+  SixCover.LowerData.right₃ : self.w.Q₃.Contains 1 (1 - self.R)
+  SixCover.LowerData.axis₃ : self.w.Q₃.Contains 0 (1 - z)
+  SixCover.LowerData.hd : 0 ≤ Δ
+  SixCover.LowerData.hd' : Δ < delta z
+  SixCover.LowerData.first : N z < min rho (delta a)
+  SixCover.LowerData.excess : self.e₂ < min rho (min (delta β) ((1 - β) ^ 2 / (2 * β)))
+  SixCover.LowerData.leg₁ : S₁ < g a - lam a * N z
+  SixCover.LowerData.leg₂ : S₂ < g β - lam β * self.e₂
+  SixCover.LowerData.angle₁ : a = self.w.Q₁.c / (1 + self.w.Q₁.s)
+  SixCover.LowerData.angle₄ : z = self.w.Q₄.c / (1 + self.w.Q₄.s)
+  SixCover.LowerData.mid₄ : self.w.Q₄.Contains 0 1
+  SixCover.LowerData.down : C.Contains 0 (-d)
+  SixCover.LowerData.base : 2 - (S₁ + S₂) ≤ B
+  SixCover.LowerData.bottom : BaseData self.w.F B d 0
+constructor:
+  SixCover.LowerData.mk {C : Square} {a z h β Δ d S₁ S₂ B : ℝ} (w : Wedge C β h Δ) (ha : 0 < a) (ha' : a < 1)
+    (hz : 0 < z) (hb : 0 < β) (e₂ R : ℝ) (reach : 1 - e₂ ≤ R) (right₃ : w.Q₃.Contains 1 (1 - R))
+    (axis₃ : w.Q₃.Contains 0 (1 - z)) (hd : 0 ≤ Δ) (hd' : Δ < delta z) (first : N z < min rho (delta a))
+    (excess : e₂ < min rho (min (delta β) ((1 - β) ^ 2 / (2 * β)))) (leg₁ : S₁ < g a - lam a * N z)
+    (leg₂ : S₂ < g β - lam β * e₂) (angle₁ : a = w.Q₁.c / (1 + w.Q₁.s)) (angle₄ : z = w.Q₄.c / (1 + w.Q₄.s))
+    (mid₄ : w.Q₄.Contains 0 1) (down : C.Contains 0 (-d)) (base : 2 - (S₁ + S₂) ≤ B) (bottom : BaseData w.F B d 0) :
+    LowerData C a z h β Δ d S₁ S₂ B
+structure SixCover.Reduction : Prop
+number of parameters: 0
+fields:
+  SixCover.Reduction.cyclic : ∀ (P : Family) (V : Owners),
+      Normalized P → Selection P V → (marked P V).card = 4 → Cycle.Forward P V ∨ Cycle.Reverse P V → False
+  SixCover.Reduction.adjacent : ∀ (P : Family) (V : Owners),
+      Normalized P → Selection P V → (marked P V).card = 2 → Adjacent P V → False
+  SixCover.Reduction.opposite : ∀ (P : Family) (V : Owners),
+      Normalized P → Selection P V → (marked P V).card = 2 → Opposite P V → False
+  SixCover.Reduction.three : ∀ (P : Family) (V : Owners),
+      Normalized P → Selection P V → (marked P V).card = 3 → (∃! i, i ∉ marked P V) → Oriented P
+constructor:
+  SixCover.Reduction.mk
+    (cyclic :
+      ∀ (P : Family) (V : Owners),
+        Normalized P → Selection P V → (marked P V).card = 4 → Cycle.Forward P V ∨ Cycle.Reverse P V → False)
+    (adjacent :
+      ∀ (P : Family) (V : Owners), Normalized P → Selection P V → (marked P V).card = 2 → Adjacent P V → False)
+    (opposite :
+      ∀ (P : Family) (V : Owners), Normalized P → Selection P V → (marked P V).card = 2 → Opposite P V → False)
+    (three :
+      ∀ (P : Family) (V : Owners),
+        Normalized P → Selection P V → (marked P V).card = 3 → (∃! i, i ∉ marked P V) → Oriented P) :
+    Reduction
+SixCover.five_point (C : Square) (x y l u v b : ℝ) : ¬Configuration C x y l u v b
+SixCover.no_upper {C : Square} {a z l r u d Δ S₁ S₂ B J : ℝ} (p : UpperData C a z l r u d Δ S₁ S₂ B J) : False
+SixCover.no_lower {C : Square} {a z h β Δ d S₁ S₂ B : ℝ} (p : LowerData C a z h β Δ d S₁ S₂ B) : False
+SixCover.two_coverable : UnitCoverable 2
+SixCover.upper_of_reduction (red : Reduction) {L : ℝ} (cover : UnitCoverable L) : L ≤ 2
+SixCover.maximum_of_reduction (red : Reduction) : IsGreatest {L | UnitCoverable L} 2
+structure SixCover.RawUnit : Type
+number of parameters: 0
+fields:
+  SixCover.RawUnit.c : ℝ
+  SixCover.RawUnit.s : ℝ
+  SixCover.RawUnit.a : ℝ
+  SixCover.RawUnit.b : ℝ
+  SixCover.RawUnit.hcs : self.c ^ 2 + self.s ^ 2 = 1
+constructor:
+  SixCover.RawUnit.mk (c s a b : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) : RawUnit
+def SixCover.RawUnit.Contains : RawUnit → ℝ → ℝ → Prop :=
+fun Q x y => Inside Q.c Q.s Q.a Q.b 1 x y
+structure SixCover.Placement : Type
+number of parameters: 0
+fields:
+  SixCover.Placement.x : ℝ
+  SixCover.Placement.y : ℝ
+  SixCover.Placement.c : ℝ
+  SixCover.Placement.s : ℝ
+  SixCover.Placement.hcs : self.c ^ 2 + self.s ^ 2 = 1
+constructor:
+  SixCover.Placement.mk (x y c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) : Placement
+def SixCover.Placement.Contains : Placement → ℝ → ℝ → ℝ → Prop :=
+fun T L x y => -(L / 2) ≤ T.U x y ∧ T.U x y ≤ L / 2 ∧ -(L / 2) ≤ T.V x y ∧ T.V x y ≤ L / 2
+def SixCover.AtCoverable : Placement → ℝ → Prop :=
+fun T L => ∃ P, ∀ (x y : ℝ), T.Contains L x y → ∃ i, (P i).Contains x y
+def SixCover.WorldCoverable : ℝ → Prop :=
+fun L => ∃ T, AtCoverable T L
+def SixCover.Reframing : Family → Family → Prop :=
+fun P Q =>
+  ∃ f swap s t,
+    s ^ 2 = 1 ∧
+      t ^ 2 = 1 ∧
+        ∀ (i : Fin 6) (x y : ℝ),
+          (Q i).Contains x y ↔ (P (f i)).Contains (s * if swap = true then y else x) (t * if swap = true then x else y)
+def SixCover.Oriented : Family → Prop :=
+fun P => (∃ C a z l r u d Δ S₁ S₂ b j p, Reframing P p.w.family) ∨ ∃ C a z h β Δ d S₁ S₂ b p, Reframing P p.w.family
+SixCover.frame_reindexed {P : Family} {V : Owners} (hn : Normalized P) (hv : Selection P V) :
+  ∃ C F,
+    Frame (P (V Cycle.BL)) (P (V Cycle.BR)) (P (V Cycle.TR)) (P (V Cycle.TL)) C F ∧
+      Reframing P (pack (P (V Cycle.BL)) (P (V Cycle.BR)) (P (V Cycle.TR)) (P (V Cycle.TL)) C F)
+SixCover.cyclic_std {A B D E C F : Square} (p : Frame A B D E C F) (h₁ : A.Contains 0 (-1)) (h₂ : B.Contains 1 0)
+  (h₃ : D.Contains 0 1) (h₄ : E.Contains (-1) 0) : False
+SixCover.adjacent_strong {A B D E C F : Square} (p : Frame A B D E C F) (hC : C.Contains (-1) 0)
+  (hF : F.Contains 0 (-1)) (hL : ¬A.Contains (-1) 0) (hB : ¬A.Contains 0 (-1)) : False
+SixCover.adjacent_std {A B D E C F : Square} (p : Frame A B D E C F) (hC : C.Contains (-1) 0) (hF : F.Contains 0 (-1))
+  (hL : Free A B D E (-1) 0) (hB : Free A B D E 0 (-1)) (ht : E.Contains 0 1 ∨ D.Contains 0 1)
+  (hr : B.Contains 1 0 ∨ D.Contains 1 0) : False
+SixCover.Opp.half {A B D E C F : Square} {l u r : ℝ} (p : Frame A B D E C F) (hC : C.Contains (-1) 0)
+  (hF : F.Contains 1 0) (hL : Free A B D E (-1) 0) (hR : Free A B D E 1 0) (ht : E.Contains 0 1 ∨ D.Contains 0 1)
+  (s : Opp.Slice C l u) (hr : 0 ≤ r) (hpr : C.Contains r 0) : Three.rig D ≤ Opp.J l u ∧ ¬D.Contains r 0
+SixCover.Opp.obstruction {a u v l k r S T : ℝ} (ha : 0 < a) (ha' : a ≤ 0.415) (hl : 0 ≤ l) (hk : 0 ≤ k) (hu : 0 ≤ u)
+  (hv : 0 ≤ v) (ha₁ : k + u < a) (ha₂ : l + v < g a) (hr : r < delta a) (hs : S ≤ Opp.J l u) (ht : T ≤ Opp.J k v)
+  (area : (2 - S - T) * (1 - r) < 1) (diam : 2 - S - T < √2) : False
+SixCover.opposite_std {A B D E C F : Square} (p : Frame A B D E C F) (hC : C.Contains (-1) 0) (hF : F.Contains 1 0)
+  (hL : Free A B D E (-1) 0) (hR : Free A B D E 1 0) (ht : E.Contains 0 1 ∨ D.Contains 0 1)
+  (hb : A.Contains 0 (-1) ∨ B.Contains 0 (-1)) : False
+SixCover.Three.center_exclusion {A B D E C F : Square} (p : Three.Base A B D E C F) (h : F.Contains 0 0) : False
+SixCover.Three.top_join {A B D E C F : Square} (p : Three.Base A B D E C F) (hc : C.Contains 0 0)
+  (hf : ¬F.Contains 0 0) : 2 ≤ Three.top D + Three.top E
+SixCover.Three.side_join {A B D E C F : Square} (p : Three.Base A B D E C F) (hc : C.Contains 0 0)
+  (hf : ¬F.Contains 0 0) (ht : 2 ≤ Three.top D + Three.top E) :
+  2 ≤ Three.lef A + Three.lef E ∧ 2 ≤ Three.rig B + Three.rig D
+SixCover.Three.Base.joined {A B D E C F : Square} (p : Three.Base A B D E C F) : Three.Joined A B D E C F
+SixCover.Three.Joined.lower_case {A B D E C F : Square} (p : Three.Joined A B D E C F) {P : Family}
+  (f : Reframing P (pack A B D E C F)) (H : D.Contains 0 (1 - Three.alpha E)) : Oriented P
+SixCover.Three.Joined.upper_case {A B D E C F : Square} (p : Three.Joined A B D E C F) {P : Family}
+  (f : Reframing P (pack A B D E C F)) (H : C.Contains 0 (1 - Three.alpha E)) : Oriented P
+SixCover.Three.Joined.oriented {A B D E C F : Square} (p : Three.Joined A B D E C F) {P : Family}
+  (f : Reframing P (pack A B D E C F)) : Oriented P
+SixCover.three_std {A B D E C F : Square} (p : Frame A B D E C F) (hB : Free A B D E 0 (-1)) (h₁ : A.Contains (-1) 0)
+  (h₄ : E.Contains 0 1) (hr : B.Contains 1 0 ∨ D.Contains 1 0) : False
+SixCover.cyclic_impossible {P : Family} {V : Owners} (hn : Normalized P) (hv : Selection P V)
+  (h : Cycle.Forward P V ∨ Cycle.Reverse P V) : False
+SixCover.adjacent_impossible {P : Family} {V : Owners} (hn : Normalized P) (hv : Selection P V) (h : Adjacent P V) :
+  False
+SixCover.opposite_impossible {P : Family} {V : Owners} (hn : Normalized P) (hv : Selection P V) (h : Opposite P V) :
+  False
+SixCover.three_oriented {P : Family} {V : Owners} (hn : Normalized P) (hv : Selection P V) (h : (marked P V).card = 3) :
+  Oriented P
+SixCover.reduction : Reduction
+SixCover.normalized_impossible (P : Family) : ¬Normalized P
+SixCover.upper {L : ℝ} (h : UnitCoverable L) : L ≤ 2
+SixCover.maximum : IsGreatest {L | UnitCoverable L} 2
+SixCover.raw_iff {L : ℝ} : RawCoverable L ↔ UnitCoverable L
+SixCover.at_iff (T : Placement) {L : ℝ} : AtCoverable T L ↔ RawCoverable L
+SixCover.world_iff {L : ℝ} : WorldCoverable L ↔ RawCoverable L
+SixCover.rowCover_distinct {i j : Fin 6} (h : ∀ (x y : ℝ), (rowCover i).Contains x y ↔ (rowCover j).Contains x y) :
+  i = j
+SixCover.at_two_distinct (T : Placement) :
+  ∃ P,
+    (∀ (x y : ℝ), T.Contains 2 x y → ∃ i, (P i).Contains x y) ∧
+      ∀ (i j : Fin 6), (∀ (x y : ℝ), (P i).Contains x y ↔ (P j).Contains x y) → i = j
+SixCover.uncovered_point (T : Placement) {L : ℝ} (h : 2 < L) (P : Fin 6 → RawUnit) :
+  ∃ x y, T.Contains L x y ∧ ∀ (i : Fin 6), ¬(P i).Contains x y
+SixCover.no_cover (T : Placement) {L : ℝ} (h : 2 < L) : ¬AtCoverable T L
+SixCover.at_maximum (T : Placement) : IsGreatest {L | 0 < L ∧ AtCoverable T L} 2
+SixCover.world_maximum : IsGreatest {L | 0 < L ∧ WorldCoverable L} 2
+SixCover.S6_eq_two : sSup {L | 0 < L ∧ WorldCoverable L} = 2
+'SixCover.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.two_coverable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.choose_corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.count_midpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.corner_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Chords.vertical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Chords.horizontal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Chords.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Chords.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Cycle.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Cycle.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Cycle.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.five_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.wedge_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Arms.three_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.BaseData.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Change.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Intersection.reparameterize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.no_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.no_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.normalized_of_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.upper_of_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.maximum_of_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Axial.axial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Axial.case_TL_TR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Axial.case_TL_BR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Axial.case_TR_BR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Angle.upper_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Angle.global_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Angle.right_midpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Right.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Right.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.vertical_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.frame_reindexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.cyclic_std' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.adjacent_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.adjacent_std' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Opp.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Opp.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.opposite_std' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Three.center_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Three.top_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Three.side_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Three.Base.joined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Three.Joined.lower_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Three.Joined.upper_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.Three.Joined.oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.three_std' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.cyclic_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.adjacent_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.opposite_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.three_oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.normalized_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.raw_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.at_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.world_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.rowCover_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.at_two_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.uncovered_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.no_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.at_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.world_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixCover.S6_eq_two' depends on axioms: [propext, Classical.choice, Quot.sound]

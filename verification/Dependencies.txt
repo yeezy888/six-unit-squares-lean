@@ -1,0 +1,27 @@
+SixCover.three_oriented uses SixCover.frame_reindexed
+SixCover.three_oriented uses SixCover.Three.Base.joined
+SixCover.three_oriented uses SixCover.Three.center_exclusion
+SixCover.three_oriented uses SixCover.Three.top_join
+SixCover.three_oriented uses SixCover.Three.upper_join
+SixCover.three_oriented uses SixCover.Three.Base.lower_join
+SixCover.three_oriented uses SixCover.Three.Joined.lower_case
+SixCover.three_oriented uses SixCover.Three.Joined.upper_case
+SixCover.three_oriented independent of SixCover.five_point within the project
+SixCover.three_oriented independent of SixCover.no_upper within the project
+SixCover.three_oriented independent of SixCover.no_lower within the project
+SixCover.three_oriented independent of SixCover.no_oriented within the project
+SixCover.three_oriented independent of SixCover.three_std within the project
+SixCover.three_oriented independent of SixCover.normalized_impossible within the project
+SixCover.three_oriented independent of SixCover.S6_eq_two within the project
+SixCover.S6_eq_two uses SixCover.reduction
+SixCover.S6_eq_two uses SixCover.cyclic_impossible
+SixCover.S6_eq_two uses SixCover.adjacent_impossible
+SixCover.S6_eq_two uses SixCover.opposite_impossible
+SixCover.S6_eq_two uses SixCover.three_oriented
+SixCover.S6_eq_two uses SixCover.five_point
+SixCover.S6_eq_two uses SixCover.no_upper
+SixCover.S6_eq_two uses SixCover.no_lower
+SixCover.S6_eq_two uses SixCover.two_coverable
+SixCover.S6_eq_two uses SixCover.at_iff
+Checked 1506 declarations (1130 theorem declarations) in 74 project modules
+No project axioms. All axiom dependencies lie in [propext, Classical.choice, Quot.sound].

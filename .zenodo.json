@@ -1,0 +1,25 @@
+{
+  "title": "Covering a square with six unit squares: Lean 4 formalization",
+  "upload_type": "software",
+  "version": "0.1.0",
+  "creators": [
+    {
+      "name": "Tao, Weiqi",
+      "orcid": "0009-0002-1121-4015",
+      "affiliation": "Shanghai Center for Mathematical Sciences, Fudan University"
+    },
+    {
+      "name": "Ye, Zi",
+      "orcid": "0009-0005-2698-2932",
+      "affiliation": "Shanghai Advanced Institute of Finance, Shanghai Jiao Tong University"
+    }
+  ],
+  "description": "This Lean 4 formalization proves that the largest square that six closed unit squares can cover has side length 2. It allows independent translations and rotations and proves that six distinct unit squares attain the bound.",
+  "keywords": [
+    "Discrete geometry",
+    "Square covering",
+    "Lean 4",
+    "Formal verification"
+  ],
+  "license": "MIT"
+}
